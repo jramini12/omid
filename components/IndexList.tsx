@@ -1,8 +1,5 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import type { Discipline, Work } from "@/content/work";
 
 const comingSoon: Record<Discipline, string> = {
@@ -12,70 +9,105 @@ const comingSoon: Record<Discipline, string> = {
 };
 
 export function IndexList({ groups }: { groups: { discipline: Discipline; items: Work[] }[] }) {
-  const [hovered, setHovered] = useState<Work | null>(null);
+  const appsGroup = groups.find((g) => g.discipline === "Apps");
+  const otherGroups = groups.filter((g) => g.discipline !== "Apps");
 
   return (
-    <>
-      {/* Preview of whatever name is under the pointer or focus. */}
-      <div
-        aria-hidden
-        className={`pointer-events-none fixed left-1/2 top-1/2 z-0 w-[min(46vw,420px)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300 ${hovered ? "opacity-100" : "opacity-0"}`}
-      >
-        {hovered && (
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[24px]">
-            <Image src={hovered.cover} alt="" fill sizes="420px" className="object-cover" />
-            {hovered.mark && (
-              <Image
-                src={hovered.mark}
-                alt=""
-                width={160}
-                height={160}
-                className="absolute left-1/2 top-1/2 w-[28%] -translate-x-1/2 -translate-y-1/2 rounded-[22.5%]"
-              />
-            )}
-          </div>
-        )}
-      </div>
+    <div className="relative z-10 mx-auto max-w-3xl space-y-16">
+      <header className="space-y-3">
+        <p className="text-[13px] uppercase tracking-[0.14em] text-dawn">Built by Omid</p>
+        <h1 className="text-balance text-[clamp(34px,6vw,60px)] font-medium leading-[1.02] tracking-[-0.035em]">
+          All {appsGroup?.items.length ?? 0} apps, live on the App Store.
+        </h1>
+        <p className="max-w-[48ch] text-pretty text-[16px] leading-relaxed text-bone/70 sm:text-[17px]">
+          Small tools built to help you start in 60 seconds using what is already in front of you. Tap any app to
+          download straight away or read the story behind it.
+        </p>
+      </header>
 
-      <div className="relative z-10 mx-auto max-w-6xl space-y-20 [perspective:1100px]">
-        {groups.map(({ discipline, items }) => (
-          <section
-            key={discipline}
-            aria-labelledby={`g-${discipline}`}
-            className={`transition-opacity duration-300 [transform:rotateX(12deg)] ${hovered && hovered.discipline !== discipline ? "opacity-0" : "opacity-100"}`}
-          >
-            <h2
-              id={`g-${discipline}`}
-              className={`mb-5 text-center text-[15px] text-ash transition-opacity duration-300 ${hovered ? "opacity-0" : ""}`}
-            >
-              {discipline}
-              {items.length > 0 && <span className="tabular-nums"> ({items.length})</span>}
-            </h2>
-            {items.length > 0 ? (
-              <ul className="flex flex-wrap items-baseline justify-center gap-x-[0.55em] gap-y-1 text-[clamp(34px,6.2vw,88px)] leading-[1.05] font-medium tracking-[-0.03em]">
-                {items.map((w) => (
-                  <li key={w.slug}>
-                    <Link
-                      href={`/work/${w.slug}`}
-                      onPointerEnter={() => setHovered(w)}
-                      onPointerLeave={() => setHovered(null)}
-                      onFocus={() => setHovered(w)}
-                      onBlur={() => setHovered(null)}
-                      className={`transition-opacity duration-300 ${hovered && hovered.slug !== w.slug ? "opacity-25" : "opacity-100"}`}
+      {appsGroup && (
+        <section aria-labelledby="g-Apps">
+          <h2 id="g-Apps" className="sr-only">
+            Apps ({appsGroup.items.length})
+          </h2>
+          <ul className="divide-y divide-bone/12 border-y border-bone/12">
+            {appsGroup.items.map((w) => (
+              <li
+                key={w.slug}
+                className="group flex flex-col gap-4 py-5 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              >
+                <Link
+                  href={`/work/${w.slug}`}
+                  className="flex min-w-0 flex-1 items-center gap-4 rounded-xl focus-visible:outline-offset-4"
+                >
+                  {w.mark && (
+                    <Image
+                      src={w.mark}
+                      alt=""
+                      width={56}
+                      height={56}
+                      className="size-13 shrink-0 rounded-[22.5%] shadow-[0_12px_28px_-12px_rgb(0_0_0/0.8)] transition-transform duration-300 group-hover:scale-[1.04] sm:size-14"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <span
+                        translate="no"
+                        className="text-[20px] font-medium tracking-tight text-bone transition-colors group-hover:text-dawn sm:text-[22px]"
+                      >
+                        {w.title}
+                      </span>
+                      {w.category && <span className="text-[13px] text-ash">{w.category}</span>}
+                    </div>
+                    <p className="mt-0.5 text-[15px] leading-snug text-bone/75">{w.line}</p>
+                  </div>
+                </Link>
+
+                <div className="flex shrink-0 items-center gap-2.5 pl-[4.25rem] sm:pl-0">
+                  {w.appStore && (
+                    <a
+                      href={w.appStore}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-bone px-4 py-2 text-[13px] font-medium text-night transition-colors hover:bg-dawn"
                     >
-                      {w.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-center text-[clamp(22px,3vw,36px)] tracking-tight text-bone/55">
-                {comingSoon[discipline]}
-              </p>
-            )}
+                      <span>App Store</span>
+                      <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+                        <path
+                          d="M3.25 8.75L8.75 3.25M4.5 3.25H8.75V7.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <span className="sr-only">{` — download ${w.title} (opens in a new tab)`}</span>
+                    </a>
+                  )}
+                  <Link
+                    href={`/work/${w.slug}`}
+                    className="inline-flex items-center rounded-full border border-bone/20 px-3.5 py-2 text-[13px] text-bone/80 transition-colors hover:border-bone/60 hover:text-bone"
+                  >
+                    Details
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="grid gap-8 border-t border-bone/10 pt-10 sm:grid-cols-2">
+        {otherGroups.map(({ discipline }) => (
+          <section key={discipline} aria-labelledby={`g-${discipline}`} className="space-y-1.5">
+            <h2 id={`g-${discipline}`} className="text-[14px] font-medium text-ash">
+              {discipline}
+            </h2>
+            <p className="text-[16px] leading-relaxed text-bone/65">{comingSoon[discipline]}</p>
           </section>
         ))}
       </div>
-    </>
+    </div>
   );
 }

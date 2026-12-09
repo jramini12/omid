@@ -17,10 +17,10 @@ function measure(): Layout {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const mobile = vw < 640;
-  let w = mobile ? vw * 0.74 : Math.min(vw * 0.5, 860);
-  let h = mobile ? w * 1.22 : w * 0.62;
-  // Keep the card clear of the top and bottom chrome.
-  const maxH = vh * (mobile ? 0.56 : 0.5);
+  let w = mobile ? vw * 0.72 : Math.min(vw * 0.46, 780);
+  let h = mobile ? w * 1.12 : w * 0.6;
+  // Leave comfortable room for the top chrome, quick-jump dock and App Store CTA.
+  const maxH = vh * (mobile ? 0.43 : 0.46);
   if (h > maxH) {
     w *= maxH / h;
     h = maxH;
@@ -81,7 +81,7 @@ export function Carousel({ items }: { items: Work[] }) {
       const d = target.current - pos.current;
       if (!drag.current) {
         if (reduced.current || Math.abs(d) < 0.0005) pos.current = target.current;
-        else pos.current += d * 0.1;
+        else pos.current += d * 0.12;
       }
       paint();
       raf.current =
@@ -115,6 +115,16 @@ export function Carousel({ items }: { items: Work[] }) {
     const onMq = () => (reduced.current = mq.matches);
     mq.addEventListener("change", onMq);
 
+    // Support direct Instagram deep-links such as /?app=away-day
+    const param = new URLSearchParams(window.location.search).get("app");
+    if (param) {
+      const idx = items.findIndex((item) => item.slug === param);
+      if (idx >= 0) {
+        pos.current = idx;
+        target.current = idx;
+      }
+    }
+
     const apply = () => {
       const L = measure();
       layout.current = L;
@@ -125,7 +135,7 @@ export function Carousel({ items }: { items: Work[] }) {
         s.style.setProperty("--ring-z", `${L.r - L.depth}px`);
         s.style.setProperty("--perspective", `${L.perspective}px`);
       }
-      paint();
+      requestAnimationFrame(() => paint());
     };
     apply();
     ringRef.current?.setAttribute("data-ready", "");
@@ -136,7 +146,7 @@ export function Carousel({ items }: { items: Work[] }) {
       cancelAnimationFrame(raf.current);
       raf.current = 0;
     };
-  }, [paint]);
+  }, [items, paint]);
 
   // Wheel and trackpad: one card per gesture.
   useEffect(() => {
@@ -212,7 +222,7 @@ export function Carousel({ items }: { items: Work[] }) {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Featured work"
+      aria-label="Featured apps by Omid"
       className="absolute inset-0"
       onKeyDown={onKeyDown}
     >
@@ -225,13 +235,13 @@ export function Carousel({ items }: { items: Work[] }) {
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
       >
-        <div className="sky" aria-hidden />
-        <div className="horizon-glow" aria-hidden />
-        <div className="floor" aria-hidden />
+        <div className="sky" aria-hidden="true" />
+        <div className="horizon-glow" aria-hidden="true" />
+        <div className="floor" aria-hidden="true" />
 
         <ul
           ref={ringRef}
-          className="absolute left-1/2 top-[44%] opacity-0 transition-opacity duration-700 data-ready:opacity-100"
+          className="absolute left-1/2 top-[38%] opacity-0 transition-opacity duration-700 data-ready:opacity-100 sm:top-[39%]"
           style={{ transformStyle: "preserve-3d", transform: "translateZ(var(--ring-z, 0px))" }}
         >
           {items.map((w, i) => (
@@ -241,10 +251,10 @@ export function Carousel({ items }: { items: Work[] }) {
                 cardRefs.current[i] = el;
               }}
               className="absolute left-0 top-0"
-              style={{ width: "var(--card-w, 50vw)", height: "var(--card-h, 31vw)", backfaceVisibility: "hidden" }}
+              style={{ width: "var(--card-w, 46vw)", height: "var(--card-h, 28vw)", backfaceVisibility: "hidden" }}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${n}`}
+              aria-label={`${w.title}, ${i + 1} of ${n}`}
             >
               <Link
                 href={`/work/${w.slug}`}
@@ -271,18 +281,18 @@ export function Carousel({ items }: { items: Work[] }) {
                       alt=""
                       fill
                       draggable={false}
-                      sizes="(max-width: 640px) 80vw, 860px"
+                      sizes="(max-width: 640px) 80vw, 780px"
                       priority={i < 2 || i === n - 1}
-                      className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]"
+                      className={`object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03] ${w.coverPosition ?? "object-center"}`}
                     />
                     <span
-                      aria-hidden
-                      className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10"
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/15"
                     />
                   </span>
                 </Shared>
                 {w.mark && (
-                  <span className="absolute left-1/2 top-[44%] block w-[24%] max-w-[180px] -translate-x-1/2 -translate-y-1/2">
+                  <span className="absolute left-1/2 top-[43%] block w-[25%] max-w-[164px] -translate-x-1/2 -translate-y-1/2">
                     <Shared name={i === active ? `mark-${w.slug}` : undefined}>
                       <Image
                         src={w.mark}
@@ -290,20 +300,22 @@ export function Carousel({ items }: { items: Work[] }) {
                         width={240}
                         height={240}
                         draggable={false}
-                        className="block w-full rounded-[22.5%] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
+                        className="block w-full rounded-[22.5%] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8)]"
                       />
                     </Shared>
                   </span>
                 )}
-                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-[clamp(16px,2.4vw,32px)]">
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-[clamp(16px,2.2vw,28px)]">
                   <Shared name={i === active ? `title-${w.slug}` : undefined}>
-                    <span className="text-[clamp(22px,2.6vw,40px)] leading-none font-medium tracking-tight">{w.title}</span>
+                    <span translate="no" className="text-[clamp(22px,2.4vw,38px)] leading-none font-medium tracking-tight">
+                      {w.title}
+                    </span>
                   </Shared>
-                  <span className="hidden text-[15px] text-bone/70 md:block">{w.discipline}</span>
+                  <span className="hidden text-[14px] text-bone/75 md:block">{w.category ?? w.discipline}</span>
                 </span>
                 {/* Side cards sink into the dark. */}
                 <span
-                  aria-hidden
+                  aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-black transition-opacity"
                   style={{ opacity: "calc(var(--dim, 0) * 0.55)" }}
                 />
@@ -313,34 +325,93 @@ export function Carousel({ items }: { items: Work[] }) {
         </ul>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-[17%] z-20 px-6 text-center sm:bottom-[14%]">
-        <p className="text-[15px] text-bone/80">{current.line}</p>
+      {/* Active app hook, direct App Store CTA, and 1-tap icon dock */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-[13%] z-20 flex flex-col items-center gap-3.5 px-5 text-center sm:bottom-[10%] sm:gap-4">
+        <p className="max-w-[34ch] text-pretty text-[15px] leading-snug text-bone/85 sm:text-[16px]">
+          {current.line}
+        </p>
+
+        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5">
+          {current.appStore && (
+            <a
+              href={current.appStore}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-bone px-5 py-2.5 text-[14px] font-medium text-night transition-colors hover:bg-dawn"
+            >
+              <span>Get on App Store</span>
+              <ArrowUpRight />
+              <span className="sr-only">
+                {` — ${current.title} (opens in a new tab)`}
+              </span>
+            </a>
+          )}
+          <Link
+            href={`/work/${current.slug}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-bone/25 bg-black/55 px-4 py-2.5 text-[14px] font-medium text-bone backdrop-blur-md transition-colors hover:border-dawn hover:text-dawn"
+          >
+            <span>Details</span>
+          </Link>
+        </div>
+
+        <nav
+          aria-label="Jump to an app"
+          className="pointer-events-auto mt-0.5 flex max-w-full items-center gap-2 overflow-x-auto rounded-full border border-bone/12 bg-black/55 px-3 py-2 backdrop-blur-md"
+        >
+          {items.map((w, i) => {
+            const isCurrent = i === active;
+            return (
+              <button
+                key={w.slug}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`Show ${w.title}`}
+                aria-pressed={isCurrent}
+                className={`relative shrink-0 rounded-[24%] p-0.5 transition-transform duration-200 ${
+                  isCurrent
+                    ? "scale-110 ring-2 ring-dawn"
+                    : "opacity-55 hover:opacity-95"
+                }`}
+              >
+                {w.mark && (
+                  <Image
+                    src={w.mark}
+                    alt=""
+                    width={32}
+                    height={32}
+                    className="block size-7 rounded-[22.5%] sm:size-8"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
-      <div className="absolute bottom-0 right-0 z-30 flex items-center gap-4 p-5 text-[15px] sm:p-8 md:px-12">
+      <div className="absolute bottom-0 right-0 z-30 flex items-center gap-3 px-5 pt-5 pb-safe text-[15px] sm:gap-4 sm:px-8 sm:pt-8 md:px-12">
         <button
           type="button"
           onClick={() => step(-1)}
-          aria-label="Previous project"
+          aria-label="Previous app"
           className="grid size-9 place-items-center rounded-full border border-bone/25 transition-colors hover:border-bone/70"
         >
           <Chevron dir="left" />
         </button>
-        <span className="tabular-nums" aria-hidden>
+        <span className="tabular-nums text-[14px] text-bone/80" aria-hidden="true">
           {active + 1}/{n}
         </span>
         <button
           type="button"
           onClick={() => step(1)}
-          aria-label="Next project"
+          aria-label="Next app"
           className="grid size-9 place-items-center rounded-full border border-bone/25 transition-colors hover:border-bone/70"
         >
           <Chevron dir="right" />
         </button>
       </div>
 
-      <p className="sr-only" aria-live="polite" aria-atomic>
-        {current.title}, {active + 1} of {n}
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {current.title}: {current.line} ({active + 1} of {n})
       </p>
     </section>
   );
@@ -357,8 +428,23 @@ function Shared({ name, children }: { name?: string; children: React.ReactNode }
 
 function Chevron({ dir }: { dir: "left" | "right" }) {
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className={dir === "left" ? "rotate-180" : ""}>
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={dir === "left" ? "rotate-180" : ""}>
       <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ArrowUpRight() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path
+        d="M3.25 8.75L8.75 3.25M4.5 3.25H8.75V7.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

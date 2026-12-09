@@ -13,12 +13,24 @@
 html {
   background: var(--color-night);
   color: var(--color-bone);
+  color-scheme: dark;
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
 
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
 body {
   min-height: 100dvh;
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 ::selection {
@@ -44,6 +56,16 @@ body {
 }
 .skip-link:focus {
   top: 1rem;
+}
+
+.pb-safe {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+  .pb-safe {
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  }
 }
 
 /* ---------- Horizon: the one orchestrated moment ---------- */

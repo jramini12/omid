@@ -13,18 +13,43 @@ const vazir = Vazirmatn({
   weight: ["300", "500"],
 });
 
+const siteDescription =
+  "Omid means hope in Farsi. Seven iPhone apps built to help you start in 60 seconds using what is already in front of you.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://omid-ecru.vercel.app"),
   title: {
     default: "Omid, hope",
     template: "%s · Omid",
   },
-  description:
-    "Omid means hope in Farsi. Apps, photographs and things I design.",
+  description: siteDescription,
+  openGraph: {
+    title: "Omid · Apps built to help you start",
+    description: siteDescription,
+    url: "https://omid-ecru.vercel.app",
+    siteName: "Omid",
+    images: [
+      {
+        url: "/photos/dawn.jpg",
+        width: 1800,
+        height: 1200,
+        alt: "Omid, hope — dawn horizon",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Omid · Apps built to help you start",
+    description: siteDescription,
+    images: ["/photos/dawn.jpg"],
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#000000",
   colorScheme: "dark",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

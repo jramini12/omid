@@ -1,6 +1,6 @@
 // Everything Omid makes lives here. Add a photograph series, a T-shirt or a new app
 // by appending an entry: it shows up on the Featured carousel (if `featured`), the
-// Index and gets its own page at /work/<slug>.
+// All Apps index and gets its own page at /work/<slug>.
 
 export type Discipline = "Apps" | "Photography" | "Apparel";
 
@@ -11,6 +11,8 @@ export type Work = {
   title: string;
   discipline: Discipline;
   year: number;
+  /** Short category badge for quick scanning from Instagram. */
+  category?: string;
   /** One line, shown on cards and the index. */
   line: string;
   /** A short paragraph for the project page. */
@@ -21,31 +23,38 @@ export type Work = {
   mark?: string;
   /** Wide atmosphere image in /public. */
   cover: string;
+  /** CSS object-position class for optimal focal framing. */
+  coverPosition?: string;
   coverCredit?: Credit;
-  link?: { label: string; href: string };
+  /** Direct App Store link for 1-tap download from Instagram bio. */
+  appStore?: string;
+  /** Companion website, if one exists. */
+  site?: { label: string; href: string };
   featured?: boolean;
 };
 
 export const work: Work[] = [
   {
-    slug: "posted",
-    title: "Posted",
+    slug: "elham",
+    title: "Elham",
     discipline: "Apps",
     year: 2026,
-    line: "A shared to-do board for two.",
+    category: "Photography",
+    line: "Turn a camera roll into a post.",
     summary:
-      "Stick a note on the board, tick it off when it is done, and see what the other person has been up to. Points for finished jobs, a weekly head-to-head that resets every Monday, and treats you save up for together. No accounts, no server: the board lives in your own iCloud and is shared with one person.",
+      "You do not need a better camera. Elham picks your strongest shots, checks the set for mood and order, and gets a post ready in under a minute so you stop overthinking and publish.",
     highlights: [
-      "Pastel sticky notes with due dates and repeats",
-      "Weekly head-to-head and 12 achievements",
-      "iPhone, iPad, Mac, widgets and an Apple Watch app",
-      "End-to-end encrypted notes through CloudKit sharing",
+      "Instant second opinion on your strongest shots and carousel order",
+      "Visual critique for balance, colour tone and crop",
+      "Try a sample set or your own photos in 60 seconds, no sign-up",
+      "Photos stay private on your iPhone",
     ],
-    platforms: "iPhone, iPad, Mac, Apple Watch",
-    mark: "/apps/posted.png",
-    cover: "/photos/posted.jpg",
-    coverCredit: { name: "Vitalii Abakumov", username: "scoutori" },
-    link: { label: "Visit the Posted site", href: "https://posted-for-two.vercel.app" },
+    platforms: "iPhone",
+    mark: "/apps/elham.png",
+    cover: "/photos/elham.jpg",
+    coverPosition: "object-[50%_58%]",
+    appStore: "https://apps.apple.com/app/id6841548640",
+    site: { label: "Visit Elham site", href: "https://elham-app-jramini12s-projects.vercel.app" },
     featured: true,
   },
   {
@@ -53,39 +62,45 @@ export const work: Work[] = [
     title: "Kit Universe",
     discipline: "Apps",
     year: 2026,
-    line: "A catalogue for football shirt collectors.",
+    category: "Football Shirts",
+    line: "Your shirts deserve a showroom, not a drawer.",
     summary:
-      "Every detail of every shirt, from nameset and patches to where you wore it. Kit Universe spots the sets hiding inside a collection, like a 1 to 99 squad number run or a club's home, away and third, and shows how close you are to finishing each one.",
+      "Take one photo of a football shirt. Kit Universe cuts it out cleanly onto archival paper, catalogues every detail from nameset and patches to where you wore it, and puts your collection in a 3D showroom.",
     highlights: [
-      "Sets that build themselves, with progress rings",
-      "Stats and a world map of where your shirts come from",
-      "Wishlist with target prices and quick marketplace searches",
-      "Works offline, imports your spreadsheet, exports to CSV",
+      "Automatic shirt cut-outs from a single photo",
+      "Interactive 3D showroom to browse your own collection",
+      "Auto-detected sets, world map and collection stats",
+      "Works offline, with spreadsheet import and CSV export",
     ],
     platforms: "iPhone",
     mark: "/apps/kit-universe.png",
-    cover: "/photos/kit-universe.jpg",
-    coverCredit: { name: "Alex Simpson", username: "m_simpsan" },
+    cover: "/photos/kit-universe-drawer.jpg",
+    coverPosition: "object-[50%_46%]",
+    appStore: "https://apps.apple.com/app/id6804428517",
+    site: { label: "Visit Kit Universe site", href: "https://kit-universe-site-jramini12s-projects.vercel.app" },
     featured: true,
   },
   {
-    slug: "freedome",
-    title: "Freedome",
+    slug: "away-day",
+    title: "Away Day",
     discipline: "Apps",
     year: 2026,
-    line: "A travel companion that counts down to what is next.",
+    category: "Football Travel",
+    line: "Weekend European football trips, matches first.",
     summary:
-      "The Now screen counts down to whatever comes next on a trip: the airport train, bag drop, gate close, check-in. Each card carries the one action you need. Plan, Places and Docs hand off to the system, from Wallet and Apple Maps to Calendar and Quick Look.",
+      "Pick a weekend, see every fixture across Europe that fits it, and stack a real trip with flights, hotels and matchday logistics in one place. Once you can see yourself in the stands, booking it is the easy part.",
     highlights: [
-      "A live countdown to the next thing on the trip",
-      "Day-by-day plan and a map with nearby search",
-      "Passes, tickets and bookings in one place",
-      "Built with Liquid Glass for iOS 26",
+      "Search by weekend first across Europe’s top leagues",
+      "Compare real return flights, stays and double-header routes",
+      "Club guides, stadium transport and matchday tips built in",
+      "Built for weekenders chasing floodlights, not spreadsheets",
     ],
     platforms: "iPhone",
-    mark: "/apps/freedome.png",
-    cover: "/photos/freedome.jpg",
-    coverCredit: { name: "Eleni Afiontzi", username: "eleniafiontzi" },
+    mark: "/apps/away-day.png",
+    cover: "/photos/away-day.jpg",
+    coverPosition: "object-[50%_72%]",
+    appStore: "https://apps.apple.com/app/id6843848412",
+    site: { label: "awaydayfootball.com", href: "https://awaydayfootball.com" },
     featured: true,
   },
   {
@@ -93,19 +108,70 @@ export const work: Work[] = [
     title: "Flick",
     discipline: "Apps",
     year: 2026,
-    line: "Sort your camera roll one swipe at a time.",
+    category: "Photo Cleaner",
+    line: "Clean photos two minutes at a time.",
     summary:
-      "Flick deals every photo and video in your library as a card. Swipe left to bin it, right to keep it, up to favourite it. When you are done, empty the bin in one go and see how much space you got back.",
+      "Nobody wants to clear 14,000 photos in one sitting. Flick deals your camera roll like a deck of cards in bite-sized sprints. Start with 15 while the kettle boils, swipe left to bin, right to keep, and empty the bin in one tap.",
     highlights: [
-      "Swipe to keep, bin or favourite",
-      "Batch delete from a reviewable bin",
-      "Stats on what you kept and cleared",
-      "Photos stay on your device",
+      "Start with 15: two-minute sprints instead of an endless backlog",
+      "Swipe left to bin, right to keep, up to favourite",
+      "Reviewable bin with one-tap batch delete and space reclaimed",
+      "Everything stays on your iPhone",
     ],
     platforms: "iPhone",
     mark: "/apps/flick.png",
     cover: "/photos/flick.jpg",
+    coverPosition: "object-center",
     coverCredit: { name: "Annie Spratt", username: "anniespratt" },
+    appStore: "https://apps.apple.com/app/id6819374958",
+    site: { label: "Visit Flick site", href: "https://flick-site-five.vercel.app" },
+    featured: true,
+  },
+  {
+    slug: "posted",
+    title: "Posted for Two",
+    discipline: "Apps",
+    year: 2026,
+    category: "Shared Home",
+    line: "A shared home for two. No scoreboards.",
+    summary:
+      "See your home together in one living cutaway: rooms fade quietly when chores wait and bloom back to colour the moment either of you ticks one off. No points, no keeping score, just thanks, plus a tiny first step when a job feels too big.",
+    highlights: [
+      "A living house that reflects what needs attention today",
+      "No points or scoreboards, just quiet hand-offs and thanks",
+      "Break dreaded chores into one tiny first step to get moving",
+      "iPhone, iPad, Mac, Apple Watch and widgets synced privately via iCloud",
+    ],
+    platforms: "iPhone, iPad, Mac, Apple Watch",
+    mark: "/apps/posted.png",
+    cover: "/photos/posted-home.jpg",
+    coverPosition: "object-[50%_62%]",
+    appStore: "https://apps.apple.com/app/id6817521511",
+    site: { label: "Visit Posted for Two site", href: "https://posted-for-two.vercel.app" },
+    featured: true,
+  },
+  {
+    slug: "pocket-xi",
+    title: "Pocket XI",
+    discipline: "Apps",
+    year: 2026,
+    category: "Football Cards",
+    line: "Scan football cards into a pocket binder.",
+    summary:
+      "Point your camera at a football card to auto-crop, straighten and log player, club and set in seconds. Keep your whole collection searchable in your pocket instead of stuffed in shoeboxes.",
+    highlights: [
+      "Instant camera scanner that crops and identifies cards",
+      "Organised binder by club, season, rarity and set",
+      "Search your collection offline at swaps and fairs",
+      "Companion guides and checklists on footballcardscollection.com",
+    ],
+    platforms: "iPhone",
+    mark: "/apps/pocket-xi.png",
+    cover: "/photos/pocket-xi.jpg",
+    coverPosition: "object-center",
+    coverCredit: { name: "Alex Simpson", username: "m_simpsan" },
+    appStore: "https://apps.apple.com/app/id6818995641",
+    site: { label: "footballcardscollection.com", href: "https://footballcardscollection.com" },
     featured: true,
   },
   {
@@ -113,20 +179,23 @@ export const work: Work[] = [
     title: "DPSI Law",
     discipline: "Apps",
     year: 2026,
-    line: "Exam prep for legal interpreters.",
+    category: "Exam Prep",
+    line: "Exam prep for UK legal interpreters.",
     summary:
-      "Built for UK candidates studying for the Diploma in Public Service Interpreting, Law option. Spaced-repetition flashcards for legal vocabulary in any language pair, courtroom dialogue to rehearse out loud, and drills that build exam-day stamina.",
+      "Built for UK candidates preparing for the Diploma in Public Service Interpreting, Law option. Spaced-repetition flashcards for legal vocabulary in any language pair, courtroom dialogue to rehearse out loud, and steady daily practice.",
     highlights: [
       "Flashcards scheduled by spaced repetition",
       "Any language pair, with your own terms and context",
-      "Speaking drills for courtroom dialogue",
-      "Made for the DPSI Law exam",
+      "Speaking drills for courtroom and police station dialogue",
+      "Built specifically around the DPSI Law exam",
     ],
     platforms: "iPhone",
     mark: "/apps/dpsi-law.png",
     cover: "/photos/dpsi-law.jpg",
+    coverPosition: "object-center",
     coverCredit: { name: "Chris Bischoff", username: "cbischoff" },
-    link: { label: "Visit the DPSI Law site", href: "https://dpsi-law.vercel.app" },
+    appStore: "https://apps.apple.com/app/id6759697681",
+    site: { label: "dpsilaw.com", href: "https://dpsilaw.com" },
     featured: true,
   },
 ];
