@@ -17,7 +17,7 @@ const siteDescription =
   "Omid means hope in Farsi. Eight iPhone apps built to help you start in 60 seconds using what is already in front of you.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://omid-ecru.vercel.app"),
+  metadataBase: new URL("https://madebyomid.com"),
   title: {
     default: "Omid, hope",
     template: "%s · Omid",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Omid · Apps built to help you start",
     description: siteDescription,
-    url: "https://omid-ecru.vercel.app",
+    url: "https://madebyomid.com",
     siteName: "Omid",
     images: [
       {
