@@ -356,7 +356,7 @@ export function Carousel({ items }: { items: Work[] }) {
 
         <nav
           aria-label="Jump to an app"
-          className="pointer-events-auto mt-0.5 flex max-w-full items-center gap-2 overflow-x-auto rounded-full border border-bone/12 bg-black/55 px-3 py-2 backdrop-blur-md"
+          className="pointer-events-auto mt-0.5 flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full border border-bone/12 bg-black/55 px-2.5 py-2 backdrop-blur-md sm:gap-2 sm:px-3"
         >
           {items.map((w, i) => {
             const isCurrent = i === active;

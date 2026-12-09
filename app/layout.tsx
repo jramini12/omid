@@ -14,7 +14,7 @@ const vazir = Vazirmatn({
 });
 
 const siteDescription =
-  "Omid means hope in Farsi. Seven iPhone apps built to help you start in 60 seconds using what is already in front of you.";
+  "Omid means hope in Farsi. Eight iPhone apps built to help you start in 60 seconds using what is already in front of you.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://omid-ecru.vercel.app"),

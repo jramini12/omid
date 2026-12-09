@@ -5,7 +5,7 @@ import { disciplines, work } from "@/content/work";
 
 export const metadata: Metadata = {
   title: "All apps",
-  description: "All 7 iPhone apps built by Omid, live on the App Store.",
+  description: "All 8 iPhone apps built by Omid, live on the App Store.",
 };
 
 export default function IndexPage() {
