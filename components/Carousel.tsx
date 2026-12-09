@@ -2,14 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import type { Work } from "@/content/work";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /** Degrees between neighbouring cards on the cylinder. */
 const STEP = 30;
 /** Cards further round than this fade out entirely. */
 const FADE_FROM = 1.35;
 const FADE_TO = 1.9;
+/** Grid tile size in px — matches .floor background-size so translate3d loops seamlessly. */
+const FLOOR_TILE = 72;
 
 type Layout = { w: number; h: number; r: number; depth: number; perspective: number };
 
@@ -37,11 +41,16 @@ function wrap(x: number, n: number) {
 export function Carousel({ items }: { items: Work[] }) {
   const n = items.length;
   const sceneRef = useRef<HTMLDivElement>(null);
+  const floorRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const dimRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const lastHidden = useRef<boolean[]>([]);
+  const lastZ = useRef<number[]>([]);
   const pos = useRef(0); // current rotation, in cards
   const target = useRef(0);
   const layout = useRef<Layout | null>(null);
   const raf = useRef(0);
+  const lastTick = useRef(0);
   const reduced = useRef(false);
   const drag = useRef<{ x: number; start: number; moved: boolean; lastX: number; lastT: number; v: number } | null>(null);
   const suppressClick = useRef(false);
@@ -60,13 +69,42 @@ export function Carousel({ items }: { items: Work[] }) {
       const off = wrap(i - p, n);
       const a = Math.abs(off);
       const fade = a <= FADE_FROM ? 1 : a >= FADE_TO ? 0 : 1 - (a - FADE_FROM) / (FADE_TO - FADE_FROM);
-      el.style.transform = `translate(-50%, -50%) rotateY(${off * -STEP}deg) translateZ(${-L.r}px)`;
-      el.style.opacity = String(fade);
-      el.style.visibility = fade === 0 ? "hidden" : "visible";
-      el.style.setProperty("--dim", String(Math.min(a, 1)));
-      el.style.zIndex = String(100 - Math.round(a * 10));
+      const hidden = fade === 0;
+
+      if (hidden) {
+        if (!lastHidden.current[i]) {
+          lastHidden.current[i] = true;
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+        }
+        return;
+      }
+
+      if (lastHidden.current[i]) {
+        lastHidden.current[i] = false;
+        el.style.pointerEvents = "auto";
+      }
+
+      el.style.transform = `translate3d(-50%, -50%, 0) rotateY(${off * -STEP}deg) translateZ(${-L.r}px)`;
+      el.style.opacity = fade === 1 ? "1" : fade.toFixed(3);
+
+      const dimEl = dimRefs.current[i];
+      if (dimEl) {
+        dimEl.style.opacity = (Math.min(a, 1) * 0.55).toFixed(3);
+      }
+
+      const z = 100 - Math.round(a * 10);
+      if (lastZ.current[i] !== z) {
+        lastZ.current[i] = z;
+        el.style.zIndex = String(z);
+      }
     });
-    sceneRef.current?.style.setProperty("--floor-x", `${-p * 140}px`);
+
+    if (floorRef.current) {
+      const floorOffset = (((-p * 140) % FLOOR_TILE) + FLOOR_TILE) % FLOOR_TILE - FLOOR_TILE;
+      floorRef.current.style.transform = `perspective(70vh) rotateX(72deg) translate3d(${floorOffset.toFixed(2)}px, 0, 0)`;
+    }
+
     const nearest = ((Math.round(p) % n) + n) % n;
     if (nearest !== activeRef.current) {
       activeRef.current = nearest;
@@ -75,22 +113,36 @@ export function Carousel({ items }: { items: Work[] }) {
   }, [n]);
 
   // The animation loop lives in a ref so it can reschedule itself.
-  const tick = useRef<() => void>(() => {});
+  const tick = useRef<(now: number) => void>(() => {});
   useEffect(() => {
-    tick.current = () => {
+    tick.current = (now: number) => {
+      const dt = lastTick.current ? Math.min(0.05, Math.max(0.001, (now - lastTick.current) / 1000)) : 1 / 60;
+      lastTick.current = now;
+
       const d = target.current - pos.current;
       if (!drag.current) {
-        if (reduced.current || Math.abs(d) < 0.0005) pos.current = target.current;
-        else pos.current += d * 0.12;
+        if (reduced.current || Math.abs(d) < 0.0015) {
+          pos.current = target.current;
+        } else {
+          // Frame-rate independent exponential damping — crisp on both 60Hz and 120Hz displays.
+          pos.current += d * (1 - Math.exp(-16 * dt));
+        }
       }
       paint();
-      raf.current =
-        drag.current || pos.current !== target.current ? requestAnimationFrame(() => tick.current()) : 0;
+      if (drag.current || pos.current !== target.current) {
+        raf.current = requestAnimationFrame((t) => tick.current(t));
+      } else {
+        raf.current = 0;
+        lastTick.current = 0;
+      }
     };
   }, [paint]);
 
   const run = useCallback(() => {
-    if (!raf.current) raf.current = requestAnimationFrame(() => tick.current());
+    if (!raf.current) {
+      lastTick.current = 0;
+      raf.current = requestAnimationFrame((t) => tick.current(t));
+    }
   }, []);
 
   const goTo = useCallback(
@@ -109,7 +161,7 @@ export function Carousel({ items }: { items: Work[] }) {
     [run],
   );
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     reduced.current = mq.matches;
     const onMq = () => (reduced.current = mq.matches);
@@ -125,7 +177,14 @@ export function Carousel({ items }: { items: Work[] }) {
       }
     }
 
+    let lastW = 0;
+    let lastH = 0;
     const apply = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (vw === lastW && vh === lastH) return;
+      lastW = vw;
+      lastH = vh;
       const L = measure();
       layout.current = L;
       const s = sceneRef.current;
@@ -135,10 +194,10 @@ export function Carousel({ items }: { items: Work[] }) {
         s.style.setProperty("--ring-z", `${L.r - L.depth}px`);
         s.style.setProperty("--perspective", `${L.perspective}px`);
       }
-      requestAnimationFrame(() => {
-        paint();
-        sceneRef.current?.setAttribute("data-ready", "");
-      });
+      // Reset hidden cache so every card gets positioned cleanly after layout change.
+      lastHidden.current = [];
+      paint();
+      sceneRef.current?.setAttribute("data-ready", "");
     };
     apply();
     window.addEventListener("resize", apply);
@@ -175,7 +234,6 @@ export function Carousel({ items }: { items: Work[] }) {
     suppressClick.current = false;
     drag.current = { x: e.clientX, start: pos.current, moved: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
     target.current = pos.current;
-    run();
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -185,23 +243,29 @@ export function Carousel({ items }: { items: Work[] }) {
     if (!d.moved && Math.abs(dx) > 6) {
       d.moved = true;
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      run();
     }
     if (!d.moved) return;
-    const dt = Math.max(1, e.timeStamp - d.lastT);
-    d.v = (e.clientX - d.lastX) / dt;
-    d.lastX = e.clientX;
-    d.lastT = e.timeStamp;
-    pos.current = d.start - dx / (L.w * 0.9);
+    const dt = e.timeStamp - d.lastT;
+    if (dt > 0) {
+      const instV = (e.clientX - d.lastX) / dt;
+      d.v = d.v * 0.55 + instV * 0.45;
+      d.lastX = e.clientX;
+      d.lastT = e.timeStamp;
+    }
+    pos.current = d.start - dx / (L.w * 0.85);
     target.current = pos.current;
   };
-  const endDrag = () => {
+  const endDrag = (e: React.PointerEvent) => {
     const d = drag.current;
     const L = layout.current;
     drag.current = null;
     if (!d || !L) return;
     if (d.moved) {
       suppressClick.current = true;
-      const fling = (-d.v * 220) / (L.w * 0.9);
+      // Ignore stale velocity if finger paused before lifting.
+      const v = e.timeStamp - d.lastT > 80 ? 0 : d.v;
+      const fling = (-v * 200) / (L.w * 0.85);
       target.current = Math.round(pos.current + Math.max(-2, Math.min(2, fling)));
     } else {
       target.current = Math.round(pos.current);
@@ -230,7 +294,7 @@ export function Carousel({ items }: { items: Work[] }) {
     >
       <div
         ref={sceneRef}
-        className="absolute inset-0 cursor-grab touch-pan-y select-none opacity-0 transition-opacity duration-500 data-ready:opacity-100 active:cursor-grabbing"
+        className="absolute inset-0 cursor-grab touch-none select-none opacity-0 transition-opacity duration-150 data-ready:opacity-100 active:cursor-grabbing"
         style={{ perspective: "var(--perspective, 1200px)" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -239,7 +303,7 @@ export function Carousel({ items }: { items: Work[] }) {
       >
         <div className="sky" aria-hidden="true" />
         <div className="horizon-glow" aria-hidden="true" />
-        <div className="floor" aria-hidden="true" />
+        <div ref={floorRef} className="floor" aria-hidden="true" />
 
         <ul
           ref={ringRef}
@@ -252,8 +316,13 @@ export function Carousel({ items }: { items: Work[] }) {
               ref={(el) => {
                 cardRefs.current[i] = el;
               }}
-              className="absolute left-0 top-0"
-              style={{ width: "var(--card-w, 46vw)", height: "var(--card-h, 28vw)", backfaceVisibility: "hidden" }}
+              className="absolute left-0 top-0 will-change-[transform,opacity]"
+              style={{
+                width: "var(--card-w, 46vw)",
+                height: "var(--card-h, 28vw)",
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
+              }}
               role="group"
               aria-roledescription="slide"
               aria-label={`${w.title}, ${i + 1} of ${n}`}
@@ -283,8 +352,10 @@ export function Carousel({ items }: { items: Work[] }) {
                       alt=""
                       fill
                       draggable={false}
-                      sizes="(max-width: 640px) 80vw, 780px"
+                      sizes="(max-width: 640px) 75vw, 780px"
                       priority={i < 2 || i === n - 1}
+                      loading={i < 2 || i === n - 1 ? undefined : "eager"}
+                      decoding="async"
                       className={`object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03] ${w.coverPosition ?? "object-center"}`}
                     />
                     <span
@@ -302,7 +373,9 @@ export function Carousel({ items }: { items: Work[] }) {
                         width={240}
                         height={240}
                         draggable={false}
-                        className="block w-full rounded-[22.5%] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8)]"
+                        loading="eager"
+                        decoding="async"
+                        className="block w-full rounded-[22.5%] shadow-[0_14px_28px_-10px_rgb(0_0_0/0.75)]"
                       />
                     </Shared>
                   </span>
@@ -315,11 +388,14 @@ export function Carousel({ items }: { items: Work[] }) {
                   </Shared>
                   <span className="hidden text-[14px] text-bone/75 md:block">{w.category ?? w.discipline}</span>
                 </span>
-                {/* Side cards sink into the dark. */}
+                {/* Side cards sink into the dark — updated directly in paint() without CSS transitions. */}
                 <span
+                  ref={(el) => {
+                    dimRefs.current[i] = el;
+                  }}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-black transition-opacity"
-                  style={{ opacity: "calc(var(--dim, 0) * 0.55)" }}
+                  className="pointer-events-none absolute inset-0 bg-black"
+                  style={{ opacity: 0 }}
                 />
               </Link>
             </li>
@@ -350,7 +426,7 @@ export function Carousel({ items }: { items: Work[] }) {
           )}
           <Link
             href={`/work/${current.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-bone/25 bg-black/55 px-4 py-2.5 text-[14px] font-medium text-bone backdrop-blur-md transition-colors hover:border-dawn hover:text-dawn"
+            className="inline-flex items-center gap-1.5 rounded-full border border-bone/25 bg-black/75 px-4 py-2.5 text-[14px] font-medium text-bone transition-colors hover:border-dawn hover:text-dawn sm:bg-black/55 sm:backdrop-blur-md"
           >
             <span>Details</span>
           </Link>
@@ -358,7 +434,7 @@ export function Carousel({ items }: { items: Work[] }) {
 
         <nav
           aria-label="Jump to an app"
-          className="pointer-events-auto mt-0.5 flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full border border-bone/12 bg-black/55 px-2.5 py-2 backdrop-blur-md sm:gap-2 sm:px-3"
+          className="pointer-events-auto mt-0.5 flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full border border-bone/12 bg-black/75 px-2.5 py-2 sm:gap-2 sm:bg-black/55 sm:px-3 sm:backdrop-blur-md"
         >
           {items.map((w, i) => {
             const isCurrent = i === active;
@@ -381,6 +457,8 @@ export function Carousel({ items }: { items: Work[] }) {
                     alt=""
                     width={32}
                     height={32}
+                    loading="eager"
+                    decoding="async"
                     className="block size-7 rounded-[22.5%] sm:size-8"
                   />
                 )}
@@ -419,10 +497,10 @@ export function Carousel({ items }: { items: Work[] }) {
   );
 }
 
+/** Always keep <ViewTransition> mounted so changing `active` never unmounts/remounts card images. */
 function Shared({ name, children }: { name?: string; children: React.ReactNode }) {
-  if (!name) return children;
   return (
-    <ViewTransition name={name} share="morph" default="none">
+    <ViewTransition name={name} share={name ? "morph" : "none"} default="none">
       {children}
     </ViewTransition>
   );
