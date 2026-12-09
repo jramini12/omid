@@ -135,10 +135,12 @@ export function Carousel({ items }: { items: Work[] }) {
         s.style.setProperty("--ring-z", `${L.r - L.depth}px`);
         s.style.setProperty("--perspective", `${L.perspective}px`);
       }
-      requestAnimationFrame(() => paint());
+      requestAnimationFrame(() => {
+        paint();
+        sceneRef.current?.setAttribute("data-ready", "");
+      });
     };
     apply();
-    ringRef.current?.setAttribute("data-ready", "");
     window.addEventListener("resize", apply);
     return () => {
       window.removeEventListener("resize", apply);
@@ -228,7 +230,7 @@ export function Carousel({ items }: { items: Work[] }) {
     >
       <div
         ref={sceneRef}
-        className="absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        className="absolute inset-0 cursor-grab touch-pan-y select-none opacity-0 transition-opacity duration-500 data-ready:opacity-100 active:cursor-grabbing"
         style={{ perspective: "var(--perspective, 1200px)" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -241,7 +243,7 @@ export function Carousel({ items }: { items: Work[] }) {
 
         <ul
           ref={ringRef}
-          className="absolute left-1/2 top-[38%] opacity-0 transition-opacity duration-700 data-ready:opacity-100 sm:top-[39%]"
+          className="absolute left-1/2 top-[38%] sm:top-[39%]"
           style={{ transformStyle: "preserve-3d", transform: "translateZ(var(--ring-z, 0px))" }}
         >
           {items.map((w, i) => (
