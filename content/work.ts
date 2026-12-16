@@ -243,6 +243,29 @@ export const work: Work[] = [
     appStore: "https://apps.apple.com/app/id6847372028",
     featured: true,
   },
+  {
+    slug: "legato",
+    title: "Legato",
+    discipline: "Apps",
+    year: 2026,
+    category: "Piano Lessons",
+    line: "Piano lessons that hear you play.",
+    summary:
+      "Put your iPhone on the music stand and play the piano you already have. Legato hears each note through the microphone or reads it from a MIDI keyboard, and the song waits until you find the right key. Start at middle C, or pick a song from Apple Music and Legato writes out the tune at your level.",
+    highlights: [
+      "Lessons start at middle C with one hand and add a little each time",
+      "Pick an Apple Music song and Legato writes out the tune at the level you choose",
+      "Slow a song down and loop the bar that trips you up",
+      "Switch between falling notes and real sheet music, with no account and no ads",
+    ],
+    platforms: "iPhone",
+    mark: "/apps/legato.png",
+    cover: "/photos/legato.jpg",
+    coverPosition: "object-center",
+    appStore: "https://apps.apple.com/app/id6823665018",
+    site: { label: "Visit Legato site", href: "https://legato-site-zeta.vercel.app" },
+    featured: true,
+  },
 ];
 
 export const disciplines: Discipline[] = ["Apps", "Photography", "Apparel"];
