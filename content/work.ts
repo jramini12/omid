@@ -261,7 +261,7 @@ export const work: Work[] = [
     platforms: "iPhone",
     mark: "/apps/legato.png",
     cover: "/photos/legato.jpg",
-    coverPosition: "object-center",
+    coverPosition: "object-[72%_50%]",
     appStore: "https://apps.apple.com/app/id6823665018",
     site: { label: "Visit Legato site", href: "https://legato-site-zeta.vercel.app" },
     featured: true,
