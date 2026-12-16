@@ -221,6 +221,28 @@ export const work: Work[] = [
     site: { label: "dpsilaw.com", href: "https://dpsilaw.com" },
     featured: true,
   },
+  {
+    slug: "watchkeeper",
+    title: "Watchkeeper",
+    discipline: "Apps",
+    year: 2026,
+    category: "Exam Prep",
+    line: "Day Skipper theory and COLREGs, studied visually.",
+    summary:
+      "Study for Day Skipper shorebased theory by watching how lights, buoys, foghorns, tides and compasses behave. Orbit 3D vessels at night to learn their lights, then test yourself with timed mock papers. It all works offline with no account.",
+    highlights: [
+      "Orbit 28 vessels in 3D and watch their light sectors switch on and off",
+      "Flashing IALA buoys for Region A and Region B, plus foghorn signals",
+      "Drag a live tidal curve and practise worked compass conversions",
+      "210 practice questions and timed Paper 1 mock exams, fully offline",
+    ],
+    platforms: "iPhone, iPad",
+    mark: "/apps/watchkeeper.png",
+    cover: "/photos/watchkeeper.jpg",
+    coverPosition: "object-center",
+    appStore: "https://apps.apple.com/app/id6847372028",
+    featured: true,
+  },
 ];
 
 export const disciplines: Discipline[] = ["Apps", "Photography", "Apparel"];
